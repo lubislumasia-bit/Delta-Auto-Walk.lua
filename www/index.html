@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIANMODSS ARCHITECT 4.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.7/beautify-html.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500;800&display=swap');
+        body { background: #020202; color: #00ff41; font-family: 'JetBrains Mono', monospace; }
+        .glass-panel { background: rgba(10, 10, 10, 0.9); border: 1px solid #333; box-shadow: 0 8px 32px 0 rgba(0,0,0,0.8); }
+        .tab-active { border-bottom: 2px solid #00ff41; color: white; }
+        .terminal-scroll::-webkit-scrollbar { width: 4px; }
+        .terminal-scroll::-webkit-scrollbar-thumb { background: #00ff41; border-radius: 10px; }
+        input:focus { box-shadow: 0 0 15px rgba(0, 255, 65, 0.3); }
+        .rip-btn { background: linear-gradient(90deg, #00ff41, #008f11); color: black; font-weight: 800; }
+        .rip-btn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="p-2 md:p-6 min-h-screen flex flex-col">
+
+    <div class="max-w-5xl mx-auto w-full glass-panel p-4 rounded-t-xl">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-black tracking-tighter text-white">THE ARCHITECT <span class="text-green-500">v4.0</span> 💀</h1>
+                <p class="text-[10px] text-zinc-500 uppercase">Master Control Center by RianModss</p>
+            </div>
+            <div class="flex w-full md:w-auto gap-2">
+                <input type="text" id="targetUrl" class="flex-1 md:w-80 bg-zinc-900 border border-zinc-700 p-3 rounded text-sm text-green-400 focus:outline-none" placeholder="https://target-victim.com">
+                <button onclick="executeAttack()" id="mainBtn" class="rip-btn px-6 py-3 rounded uppercase text-sm">RIP ⚡</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto w-full flex-1 glass-panel border-t-0 rounded-b-xl flex flex-col overflow-hidden">
+        <div class="flex bg-zinc-950 text-xs font-bold border-b border-zinc-800">
+            <button onclick="switchTab('source')" id="tab-source" class="px-6 py-4 tab-active uppercase">Source Code</button>
+            <button onclick="switchTab('assets')" id="tab-assets" class="px-6 py-4 uppercase">Assets</button>
+            <button onclick="switchTab('seo')" id="tab-seo" class="px-6 py-4 uppercase">SEO Auditor</button>
+            <button onclick="switchTab('preview')" id="tab-preview" class="px-6 py-4 uppercase">Preview</button>
+        </div>
+
+        <div class="flex-1 p-4 overflow-hidden flex flex-col">
+            
+            <div id="content-source" class="h-full flex flex-col">
+                <div class="flex justify-between mb-2">
+                    <span class="text-[10px] text-zinc-500">FORMATTED HTML ENGINE</span>
+                    <button onclick="copyCurrentCode()" class="text-[10px] bg-zinc-800 px-2 py-1 rounded hover:text-white">COPY ALL</button>
+                </div>
+                <pre id="outputSource" class="flex-1 bg-black p-4 rounded border border-zinc-800 text-xs overflow-auto terminal-scroll text-blue-400">/* WAITING FOR COMMAND... */</pre>
+            </div>
+
+            <div id="content-assets" class="hidden h-full flex flex-col">
+                <div class="grid grid-cols-2 gap-4 h-full">
+                    <div class="flex flex-col">
+                        <h3 class="text-[10px] mb-2 text-green-500">IMAGE & MEDIA LINKS</h3>
+                        <div id="assetImages" class="flex-1 bg-black p-2 border border-zinc-800 rounded overflow-auto text-[10px]"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <h3 class="text-[10px] mb-2 text-yellow-500">JS & CSS RESOURCES</h3>
+                        <div id="assetScripts" class="flex-1 bg-black p-2 border border-zinc-800 rounded overflow-auto text-[10px]"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-seo" class="hidden h-full overflow-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-zinc-800 text-green-500"><th class="p-2">PROPERTY</th><th class="p-2">VALUE</th></tr>
+                    </thead>
+                    <tbody id="seoTable"></tbody>
+                </table>
+            </div>
+
+            <div id="content-preview" class="hidden h-full">
+                <iframe id="livePreview" class="w-full h-full bg-white rounded"></iframe>
+            </div>
+
+        </div>
+
+        <div id="terminal" class="bg-black h-24 border-t border-zinc-800 p-3 text-[10px] overflow-y-auto font-mono text-zinc-400">
+            <div>[SYSTEM] INITIALIZING ARCHITECT CORE... READY.</div>
+        </div>
+    </div>
+
+    <script>
+        let currentRaw = "";
+
+        function addLog(msg, color = 'zinc-400') {
+            const terminal = document.getElementById('terminal');
+            terminal.innerHTML += `<div class="text-${color}">[${new Date().toLocaleTimeString()}] ${msg}</div>`;
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function switchTab(tab) {
+            ['source', 'assets', 'seo', 'preview'].forEach(t => {
+                document.getElementById(`content-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).classList.remove('tab-active');
+            });
+            document.getElementById(`content-${tab}`).classList.remove('hidden');
+            document.getElementById(`tab-${tab}`).classList.add('tab-active');
+        }
+
+        async function executeAttack() {
+            const url = document.getElementById('targetUrl').value;
+            if(!url) return alert("URL TARGET MANA, TUAN? 😈");
+
+            addLog(`ATTEMPTING BYPASS ON: ${url}`, 'yellow-500');
+            const mainBtn = document.getElementById('mainBtn');
+            mainBtn.innerText = "RIP... 🩸";
+            mainBtn.disabled = true;
+
+            try {
+                const proxy = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+                const response = await fetch(proxy);
+                const data = await response.json();
+                currentRaw = data.contents;
+
+                // 1. Process Source (Beautify)
+                addLog("HARVESTING SOURCE CODE...", "green-500");
+                const cleanHtml = html_beautify(currentRaw, { indent_size: 2 });
+                document.getElementById('outputSource').innerText = cleanHtml;
+
+                // 2. Process Assets
+                addLog("SCANNING FOR ASSETS...", "blue-400");
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(currentRaw, "text/html");
+                
+                const images = Array.from(doc.querySelectorAll('img, source')).map(el => el.src || el.srcset);
+                const scripts = Array.from(doc.querySelectorAll('script, link[rel="stylesheet"]')).map(el => el.src || el.href);
+                
+                document.getElementById('assetImages').innerHTML = images.map(i => `<div class="mb-1 truncate hover:text-white cursor-pointer">${i}</div>`).join('');
+                document.getElementById('assetScripts').innerHTML = scripts.map(s => `<div class="mb-1 truncate hover:text-white cursor-pointer">${s}</div>`).join('');
+
+                // 3. Process SEO
+                addLog("AUDITING SEO & METADATA...", "purple-400");
+                const seoData = [
+                    { p: 'Title', v: doc.title || 'N/A' },
+                    { p: 'Description', v: doc.querySelector('meta[name="description"]')?.content || 'N/A' },
+                    { p: 'OG:Image', v: doc.querySelector('meta[property="og:image"]')?.content || 'N/A' },
+                    { p: 'Charset', v: doc.characterSet }
+                ];
+                document.getElementById('seoTable').innerHTML = seoData.map(d => `<tr class="border-b border-zinc-900"><td class="p-2 text-zinc-500">${d.p}</td><td class="p-2">${d.v}</td></tr>`).join('');
+
+                // 4. Update Preview
+                document.getElementById('livePreview').srcdoc = currentRaw;
+
+                addLog("MISSION ACCOMPLISHED. TARGET EXPOSED. 💀", "green-500");
+                switchTab('source');
+
+            } catch (err) {
+                addLog("ERROR: TARGET PROTECTED BY CLOUDFLARE OR INVALID URL! 💀", "red-500");
+            } finally {
+                mainBtn.innerText = "RIP ⚡";
+                mainBtn.disabled = false;
+            }
+        }
+
+        function copyCurrentCode() {
+            navigator.clipboard.writeText(document.getElementById('outputSource').innerText);
+            addLog("CODE COPIED TO CLIPBOARD! 😈🔥", "white");
+        }
+    </script>
+</body>
+</html>
